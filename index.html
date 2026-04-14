@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tandem Consulting Group | GSAP Scroll Parallax</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+    <style>
+        /* Import Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Open+Sans:wght@400;600;700&display=swap');
+
+        :root {
+            --bg-color-top: #15b5cd;
+            --bg-color-bottom: #e0f8fa;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Open Sans', sans-serif;
+            background-color: var(--bg-color-bottom);
+            overflow-x: hidden;
+            /* Scrollbar exists, but the GSAP pin will prevent the screen from scrolling past the hero */
+        }
+
+        /* --- Header Navigation --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 30px 60px;
+            box-sizing: border-box;
+            z-index: 1000;
+        }
+
+        .logo-container img {
+            height: 120px;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 50px;
+            margin: 0;
+            padding: 0;
+        }
+
+        nav ul li a {
+            font-family: Open Sans;
+            font-weight: 600;
+            font-size: 16.67px;
+            line-height: 100%;
+            letter-spacing: 0%;
+            color: white;
+            text-decoration: none;
+        }
+
+        nav ul li a:hover {
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        /* --- GSAP Hero Section --- */
+        /* This hero stays locked at 100vh and doesn't scroll offscreen */
+        #hero {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #10aac0 0%, #1fc3d9 60%, var(--bg-color-bottom) 100%);
+            z-index: 1;
+        }
+
+        /* Animated Text Layer */
+        .hero-text {
+            position: relative;
+            z-index: 2; /* Important: The text is BEHIND the mountains natively */
+            text-align: center;
+            color: white;
+            padding-bottom: 5vh;
+            visibility: hidden; /* Prevent CSS flashes, GSAP handles showing it */
+        }
+
+        .hero-text h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 65px;
+            font-weight: 400;
+            margin: 0 0 10px 0;
+            line-height: 120%;
+            letter-spacing: 0%;
+        }
+
+        .hero-text h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 65px;
+            font-weight: 600;
+            line-height: 120%;
+            letter-spacing: 0%;
+            margin: 0;
+        }
+
+        /* Mountains Layer */
+        .mountains-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3; /* Hover over the text initially */
+            pointer-events: none;
+        }
+
+        /* Actual Mountain Elements */
+        .mountain-left {
+            position: absolute;
+            bottom: -5vh;
+            left: -5vw;
+            width: 65vw;
+            height: auto;
+            transform-origin: bottom right;
+        }
+
+        .mountain-right {
+            position: absolute;
+            bottom: -5vh;
+            right: -5vw;
+            width: 65vw;
+            height: auto;
+            transform-origin: bottom left;
+        }
+
+        /* Subtle fog fade at the bottom */
+        .fog-bottom {
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 30vh;
+            background: linear-gradient(to top, rgba(255,255,255,1) 5%, rgba(255,255,255,0) 100%);
+            z-index: 4;
+            pointer-events: none; /* Make clicking pass through it */
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="logo-container">
+            <img src="assets/TCG-logo.svg" alt="Tandem Consulting Group" onerror="this.style.display='none'; this.parentNode.innerHTML='<span style=\'font-family: Playfair Display; color: white; font-size: 2rem; font-weight: 600;\'>tcg TANDEM</span>'">
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#">Industries ▾</a></li>
+                <li><a href="#">Capabilities ▾</a></li>
+                <li><a href="#">Insights</a></li>
+                <li><a href="#">About Us</a></li>
+                <li><a href="#">Contact Us</a></li>
+                <li><a href="#">Careers</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Parallax Hero -->
+    <section id="hero">
+        <div class="hero-background"></div>
+
+        <div class="hero-text" id="heroText">
+            <h1>Every Business Has a Summit.</h1>
+            <h2>We Help You Reach Yours.</h2>
+        </div>
+
+        <div class="mountains-container">
+            <!-- Ensure src match your files (.svg format you provided) -->
+            <img src="assets/mountain-left.svg" id="mountainLeft" class="mountain-left" alt="Mountain Left">
+            <img src="assets/mountain-right.svg" id="mountainRight" class="mountain-right" alt="Mountain Right">
+        </div>
+
+        <div class="fog-bottom"></div>
+    </section>
+
+    <!-- ========================================== -->
+    <!--  GSAP PARALLAX SETUP                       -->
+    <!-- ========================================== -->
+    
+    <!-- Include GSAP & ScrollTrigger via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        // Start GSAP Plugins
+        gsap.registerPlugin(ScrollTrigger);
+
+        // 1. Initial Start State (What it looks like before you scroll)
+        // Mountains bumped up & close together like your second image
+        gsap.set("#mountainLeft", { scale: 1.15, x: "12vw" });
+        gsap.set("#mountainRight", { scale: 1.15, x: "-12vw" });
+        
+        // Text behind the mountains, invisible & slightly down
+        gsap.set("#heroText", { autoAlpha: 0, scale: 0.85, y: 80 });
+
+        // 2. Control Panel (Timeline)
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: "#hero",
+                start: "top top", // The animation starts right when page loads
+                end: "+=1500",    // Gives you 1500 pixels of "scroll distance" length to scrub through the animation
+                pin: true,        // IMPORTANT: Locks the hero section from moving down the page
+                scrub: 1.2        // Connects scroll directly to animation (Adds a 1.2s smooth catchup delay)
+            }
+        });
+
+        // 3. Animation Instructions
+        // Move the left mountain outward and scale to normal
+        tl.to("#mountainLeft", {
+            scale: 1.15,
+            x: "-26vw",
+            duration: 1,
+            ease: "power1.inOut"
+        }, "start"); // Add label "start" so multiple animations fire at the same time
+
+        // Move the right mountain outward and scale to normal
+        tl.to("#mountainRight", {
+            scale: 1.15,
+            x: "14vw",
+            duration: 1,
+            ease: "power1.inOut"
+        }, "start");
+
+        // The text rises up and fades in from behind the shifting mountains
+        tl.to("#heroText", {
+            autoAlpha: 1,
+            scale: 1,
+            y: 0,
+            duration: 1.2, // Slightly longer so it smoothly settles
+            ease: "power2.out"
+        }, "start+=0.3"); // The text begins animating slightly after the mountains start separating
+
+    </script>
+</body>
+</html>
